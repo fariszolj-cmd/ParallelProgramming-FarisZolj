@@ -1,0 +1,13 @@
+BabelStream
+Version: 3.4
+Implementation: OpenMP
+Running kernels 100 times
+Precision: double
+Array size: 268.4 MB (=0.3 GB)
+Total size: 805.3 MB (=0.8 GB)
+Function    MBytes/sec  Min (sec)   Max         Average     
+Copy        14767.660   0.03635     0.03886     0.03662     
+Mul         14703.112   0.03651     0.04728     0.03718     
+Add         17012.556   0.04734     0.05832     0.04800     
+Triad       17005.228   0.04736     0.05670     0.04815     
+Dot         28674.406   0.01872     0.02046     0.01896     

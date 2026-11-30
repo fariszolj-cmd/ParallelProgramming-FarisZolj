@@ -1,0 +1,16 @@
+BabelStream
+Version: 3.4
+Implementation: OpenCL
+Running kernels 100 times
+Precision: double
+Array size: 268.4 MB (=0.3 GB)
+Total size: 805.3 MB (=0.8 GB)
+Using OpenCL device Ellesmere
+Driver: 3302.6 (PAL,HSAIL)
+Reduction kernel config: 128 groups of size 256
+Function    MBytes/sec  Min (sec)   Max         Average     
+Copy        172239.625  0.00312     0.01832     0.00336     
+Mul         172239.625  0.00312     0.00357     0.00323     
+Add         183441.086  0.00439     0.00483     0.00450     
+Triad       183650.255  0.00439     0.00524     0.00451     
+Dot         192841.563  0.00278     0.00334     0.00294     
