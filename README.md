@@ -7,12 +7,12 @@ Faris Zolj, IT 2004 Parallel Programming
 
 I ran the Babel STREAM memory bandwidth benchmark on my CPU and my GPU and compared the results.
 
-- **CPU:** AMD Ryzen 5 3400G, OpenMP version (built and run in WSL2 Ubuntu)
-- **GPU:** AMD Radeon RX 570 4 GB, OpenCL version (run on Windows)
+- **CPU:** AMD Ryzen 5 3400g
+- **GPU:** Asus Radeon RX 570 4 GB strix
 
-I used OpenCL instead of CUDA because the RX 570 is an AMD card. I did not use the integrated Vega 11 GPU.
+I used OpenCL instead of CUDA because i have and amd card so
 
-## Results (MBytes/sec)
+## Results 
 
 | Kernel | CPU | RX 570 | Speedup |
 |---|---|---|---|
@@ -24,10 +24,6 @@ I used OpenCL instead of CUDA because the RX 570 is an AMD card. I did not use t
 
 ## Conclusion
 
-The GPU is about 11x faster on Copy, Mul, Add and Triad, and 6.7x faster on Dot. Its dedicated GDDR5 memory has a much higher peak bandwidth (224 GB/s) than my dual-channel DDR4-2666 system RAM (42.7 GB/s). The GPU reaches about 83% of its peak on Triad, and the CPU about 40% of its peak.
+The GPU is about 11 times faster than the CPU at moving data (6.7 times faster to be precise) The reason is memory the GPU has its own fast memory that can move up to 224 GB/s while my CPU uses normal RAM that is cheap and slow and  can only move up to 42.7 GB/s. The GPU also makes better use of its speed on Triad it reaches about 83% of its limit, and the CPU only about 40%.
 
-## Files
 
-- results/: raw output of the CPU run (omp.txt) and two GPU runs (ocl.txt, ocl2.txt)
-- screenshots/: screenshots of the runs
-EOF
