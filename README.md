@@ -1,4 +1,4 @@
-cat > assignment-8/README.md << 'EOF'
+
 # Lab 09: Babel STREAM
 
 Faris Zolj, IT 2004 Parallel Programming
