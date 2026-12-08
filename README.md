@@ -45,13 +45,16 @@ Failed to build because `CL/cl.h` was missing. Even though OpenCL works on CPUs 
 
 ---
 
-## 3. Bonus: How GPUs Changed Over Time
+## 3.  How GPUs Changed Over Time
 
 GPUs started out only for video game graphics and slowly became the main chips for science and AI:
 
-* **Late 1990s (Fixed graphics):** Early GPUs had rigid circuits that could only draw triangles and color pixels for games—you couldn't run general math on them.
-* **Early 2000s (Programmable shaders):** They added small customizable programs called "shaders" for lighting effects, which was the first step toward doing general math on a GPU.
-* **2006–2011 (Unified cores & CUDA):** Instead of separate graphics parts, GPUs merged everything into identical general-purpose cores and added caches and 64-bit math so people could run real science programs on them.
-* **2012–2016 (Faster memory):** GPUs got way faster at math, so companies stacked high-speed memory right next to the chip (HBM2) and added faster links (NVLink) so data wouldn't get stuck waiting.
-* **2017–2022 (Tensor Cores & AI):** GPUs added special cores built just for multiplying big grids of numbers (matrices) at once, which was what made modern AI and LLMs fast.
-* **2024–Now (Chiplets & Superchips):** Single chips hit their physical size limit, so modern GPUs connect multiple smaller chips together to act like one giant GPU, and often put the CPU and GPU right next to each other sharing memory so data doesn't have to travel slowly back and forth.
+## 3. Bonus: How GPUs Changed Over Time
+
+GPUs used to be strictly for video games, and slowly turned into the main chips for heavy math and AI:
+
+* **A long time ago:** Early GPUs could literally only draw shapes and color pixels on a screen. You couldn't use them for anything else.
+* **Around 20 years ago:** They let programmers write tiny custom effects (called shaders) for lighting and shadows, which was the first time people realized GPUs could do other kinds of math too.
+* **A bit later:** Instead of having separate parts just for graphics, companies turned GPUs into thousands of identical mini-cores working together, so people started using them for normal heavy calculations instead of just games.
+* **More recently:** As the cores got crazy fast, GPUs got way faster memory and added special AI blocks built just for multiplying huge tables of numbers at once—which is basically what makes modern AI work.
+* **Today:** Since one single chip can't physically get any bigger, modern GPUs glue multiple smaller chips together so they act like one giant GPU, and put the CPU and GPU right next to each other so data doesn't waste time moving back and forth.
