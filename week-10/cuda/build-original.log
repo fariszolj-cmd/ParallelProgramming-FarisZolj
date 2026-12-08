@@ -1,3 +1,0 @@
-nvcc  -c StreamTriad.cu -o StreamTriad.o
-make: nvcc: No such file or directory
-make: *** [Makefile:10: StreamTriad.o] Error 127
