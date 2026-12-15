@@ -1,8 +1,3 @@
-# Week 11 - Slurm
-
-## Setup
-I installed Slurm on Ubuntu and used my own computer 
-
 
 My PC has 4 cores and each core has 2 threads, so 4 x 2 = 8 threads. That is why I used 8 in the scripts
 
