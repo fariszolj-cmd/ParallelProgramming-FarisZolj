@@ -28,7 +28,7 @@ I ran it 3 times with sbatch and the top shows 8 stress processes at 100% and al
  salloc with 1 node and 1 thread
 ![salloc](screenshots/salloc_alloc.png)
 
-With stress on 2 threads top shows 2 CPUs at 100%.
+With stress on 2 threads top shows 2 CPUs at almost 100%.
 
 ![2 threads](screenshots/salloc_2threads.png)
 
