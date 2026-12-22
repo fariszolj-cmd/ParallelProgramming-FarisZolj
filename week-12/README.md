@@ -1,23 +1,9 @@
-# Lab 12 – Parallel File I/O (Assignment 11)
+So i had these specs:
+cpu : ryzen 5 3400g 4 cores 8 threads
+ram: 16gb ddr4 2666mhz
+os: Ubuntu
 
-**Student:** Faris Zolj
-**Machine:** AMD Ryzen 5 3400G (4 cores / 8 threads), 16 GB RAM, Ubuntu, Open MPI
-**Dataset:** `temperature_data.csv`, 15,000,000 records, ~880 MB (made with `file_generator.c` using the default arguments)
-
-## How to run
-
-```bash
-cd week-12
-gcc -O2 -o file_generator file_generator.c -lm && ./file_generator   # makes ../temperature_data.csv for the examples
-cd Example_01 && make && mpirun -n 4 ./version1
-# 8 processes (hardware threads):
-mpirun --use-hwthread-cpus -n 8 ./version1
-```
-
-The same commands work for `Example_02` (`version2`), `Example_03` (`version3`) and `Example_04` (`version4`).
-The full program output for each run is in `results/`, and the screenshots are in `screenshots/`.
-
-## Results
+so i got these results here this is just copied from the terminal
 
 | Processes | Example | Read (s) | Compute (s) | Write (s) | Total (s) | Write BW (MB/s) |
 |---|---|---|---|---|---|---|
@@ -34,9 +20,7 @@ The full program output for each run is in `results/`, and the screenshots are i
 | 8 | Ex02 independent |  4.25 | 0.009 | 0.620 |  5.24 | 554.1 |
 | 8 | Ex03 collective  |  4.22 | 0.008 | 0.679 |  5.13 | 505.9 |
 
-<!-- The screenshots are separate reruns, so their numbers differ a little from this table. -->
-
-## Screenshots
+ Screenshots
 
 | | |
 |---|---|
@@ -49,64 +33,37 @@ The full program output for each run is in `results/`, and the screenshots are i
 | Example_03, 8 processes | ![](screenshots/ex03_np8.png) |
 | Example_04, 8 processes (optional) | ![](screenshots/ex04_np8.png) |
 
----
+1 - Main differences
 
-## 1. Main differences between the executions
+All 4 programsdo the same thing they read the CSV and do a small calculation and write the results to a binary file The difference is who does the reading and writing.
 
-All four programs read the same CSV, compute a simple per-record transformation, and write temperature, humidity and pressure (15M doubles each, ~360 MB) to a binary file. They differ in **who does the I/O and how**:
+In Example 1 only rank 0 reads the file then it sends parts of the data to the other processes, they calculate, send it back, and rank 0 writes everything. So only the calculation is parallel 
 
-- **Example_01 (serial I/O):** only rank 0 opens and parses the CSV. It then `MPI_Scatter`s the three arrays to the other ranks, everyone computes on their part, and the results come back to rank 0 with `MPI_Gather`. Rank 0 writes the whole output file with `fwrite`. The parallelism only covers the compute step.
-- **Example_02 (independent MPI-IO):** every rank opens the CSV itself, skips to its own range of lines and parses only that part. No data is sent between ranks. Each rank writes its block straight into the shared output file with `MPI_File_write_at` at an offset it calculates itself, without coordinating with the others.
-- **Example_03 (collective MPI-IO):** reading works the same way as in Ex02, but the write is collective. The file is pre-sized with `MPI_File_set_size`, each rank sets a file view (`MPI_File_set_view`) and all ranks call `MPI_File_write_all` together. ROMIO hints (`collective_buffering`, `cb_buffer_size` = 16 MB, `cb_nodes`, `romio_cb_write`) turn on two-phase I/O, where a few aggregator processes gather the data and do larger, combined writes.
-- **Example_04 (optional):** this one shows a 2D domain decomposition with halo cells. It uses `MPI_Type_create_subarray` to describe the interior of each local grid (in memory) and its position in the global grid (in the file), so a single `MPI_File_write_all` writes only the useful data, without the halos and without manual packing.
+In Example 2 every process reads its own part of the CSV and writes its own part to the output file. They don't send each other any data.
 
-## 2. Difference between the execution times
+Example 3 reads the same way as Example 2, but all processes write together with MPI_File_write_all. It also uses hints that tell MPI how to do the writing better.
 
-- **Read time dominates everything.** At 1 process every version spends ~16.3–16.5 s reading and parsing the CSV, while compute takes ~0.05 s and writing 0.06–0.36 s. The total time is therefore basically the read time.
-- **Ex01 does not scale at all, and actually gets slower:** 17.4 s → 19.8 s → 19.5 s → 25.6 s for 1/2/4/8 processes. Its read stays at ~17 s (23 s at 8), because rank 0 always parses the whole file, and on top of that it pays for Scatter/Gather and the 360 MB serial write (1.4–2.4 s with more than one rank).
-- **Ex02 and Ex03 scale almost linearly up to 4 processes:** read time goes 16.3 → 8.5 → 4.6 s, total time 17 → 9.2 → 5.3 s (about **3.2× speedup at 4 processes**). From 4 to 8 processes there is almost no further gain (5.29 → 5.24 s for Ex02, 5.39 → 5.13 s for Ex03). The 3400G has only 4 physical cores, and the extra 4 hardware threads share the same cores. Also, every rank still has to `fgets` through all the lines before its own range, so that skipping cost grows with rank number.
-- **Compute scales perfectly** (0.047 → 0.025 → 0.013 → 0.008 s), but it is so small that it has no effect on the total.
-- **Write time increases with more processes** for Ex02/Ex03 (0.06 → 0.30 → 0.43 → 0.62 s for Ex02), even though the amount of data stays the same. More writers are competing for one local SSD and the same file. At 1 process the write mostly lands in the OS page cache, which is why the reported "bandwidth" of 6 GB/s is higher than the disk can actually do.
-- **Ex02 and Ex03 are within a few percent of each other** in all runs. Ex03 is slightly faster at 2 and 8 processes, Ex02 at 1 and 4.
 
-## 3. Why Example_01 is so much slower than Example_02 / Example_03
 
-Example_01 has a **serial bottleneck at rank 0**:
 
-1. **Reading is not parallel.** Rank 0 parses all 15M lines by itself with `fscanf`, which takes ~16–17 s no matter how many processes there are. In Ex02/Ex03 every rank parses only `1/nprocs` of the lines, so the read drops to 8.5 s (2 procs) and 4.6 s (4 procs).
-2. **Extra communication.** The data goes rank 0 → all ranks (`MPI_Scatter`, 3 arrays) and back again (`MPI_Gather`, 3 arrays). That is about 720 MB of extra traffic that Ex02/Ex03 never send, because each rank reads and writes its own data.
-3. **Writing is serial too.** Only rank 0 writes the 360 MB with `fwrite`, while the other ranks just wait. With 2+ processes this took 1.4–2.4 s, compared with 0.25–0.68 s for the MPI-IO versions.
-4. **Memory and core contention.** Rank 0 needs buffers for the entire dataset (`all_*` and `global_*` arrays). At 8 processes it also shares its physical core with another rank (hyperthreading), which is why its read got even slower (23.3 s).
+2 - Execution times
 
-So by Amdahl's law Ex01 can never get faster than ~17 s on this dataset, while Ex02/Ex03 parallelise the part that actually costs time. At 4 processes that gives 19.5 s vs 5.3 s, about **3.7× faster**, and at 8 processes 25.6 s vs 5.1–5.2 s, about **5× faster**.
+Almost all of the time goes to reading the CSV  With 1 process it takes about 16 s while the calculation takes only 0.05 s and writing takes less than 0.4 s.
 
-## 4. What Example_03 improves (hints)
+Example 1 doesn't get faster with more processes, it actually gets slower. It goes from 17.4 s with 1 process to 25.6 s with 8
 
-Example_03 changes the write from independent to **collective** and gives the MPI-IO library more information so it can optimise:
+Examples 2 and 3 get a lot faster, from about 17 s with 1 process to about 5.3 s with 4. With 8 processes there is almost no improvement because the CPU only has 4 real cores. Writing gets a bit slower with more processes because they all write to the same SSD. Examples 2 and 3 have almost the same times.
 
-- **`MPI_File_write_all` (collective):** all ranks enter the write together, so the library knows the whole access pattern at once and can plan it, instead of handling unrelated requests one by one.
-- **Two-phase / collective buffering** (`collective_buffering=true`, `romio_cb_write=enable`): first the data is shuffled over the network to a few **aggregator** processes, then the aggregators write large contiguous blocks to the file. This turns many small or scattered writes into a few big sequential ones and reduces lock contention on the file system.
-- **`cb_buffer_size = 16 MB`:** the size of the buffer each aggregator collects before writing. Bigger buffers mean fewer, larger I/O requests.
-- **`cb_nodes`:** how many aggregators to use. Fewer writers means less contention on the file and the storage servers.
-- **`MPI_File_set_view` with an offset:** each rank describes its region of the file once, so the write calls only need a count, not explicit offsets, and the library can see where every rank's data goes.
-- **`MPI_File_set_size`:** pre-allocates the output file, so the file doesn't have to grow during the parallel write.
+3 - Why Example 1 is slower
 
-On a parallel file system (Lustre, GPFS) with many nodes, and especially with small or non-contiguous pieces of data, these improvements make a big difference.
+Because rank 0 does almost everything. It reads all 15 million lines alone while the others wait, so adding more processes doesn't help. It also loses time sending the data out and getting it back, and then it writes the whole file alone too. In Examples 2 and 3 the reading is split between the processes, and reading is the slowest part. With 4 processes it's 19.5 s vs about 5.3 s, and with 8 it's 25.6 s vs about 5.2 s.
 
-## 5. Example_02 vs Example_03: why 02 can win, and when 03 fits better
+4 - Example 3 improvement
 
-**Why Example_02 can be just as fast or faster here:**
+In Example 3 all processes write together, so MPI knows what everyone wants to write and can plan it better. A few processes  collect the data from the others and write it in big pieces instead of a lot of small ones the file size is also set at the start, so the file doesn't have to grow during writing. This helps the most on big clusters.
 
-- **The access pattern is already ideal.** Each rank writes one large contiguous block per array (`my_count` doubles at its own offset). Two-phase I/O is meant to combine small, interleaved pieces, but here there is nothing to combine. Shuffling data to aggregators would only add an extra copy.
-- **Synchronisation overhead.** Collective calls make all ranks wait for each other, and Ex03 also calls `set_size` and three `set_view`s. At 1 process this overhead shows clearly: 0.122 s for Ex03 vs 0.057 s for Ex02.
-- **One machine, one SSD, page cache.** There is no parallel file system with lock servers or multiple storage targets, so the problems collective I/O solves (lock contention, many clients hitting many servers) don't exist here. Writes mostly go into the kernel page cache anyway.
-- **Writing is a tiny share of the runtime.** It takes 0.06–0.7 s out of 5–17 s. Read/parse time dominates, and it is identical in both versions, so the totals end up within a few percent (5.29 vs 5.39 s at 4 procs, 5.24 vs 5.13 s at 8).
+5 - Example 2 vs Example 3
 
-**When Example_03 is the better choice:**
+Example 2 can be just as fast or faster here because each process already writes one big block per array, so there is nothing to combine. Example 3 has some extra work because the processes have to wait for each other and set things up with 1 process the write takes 0.122 s in Example 3 and 0.057 s in Example 2 Also, this is one computer with one SSD, so the problems that Example 3 solves don't really show up writing is a tiny part of the total time anyway.
 
-- **Non-contiguous or interleaved data,** for example writing a struct-of-arrays as records, 2D/3D subarrays like Example_04, or block-cyclic distributions where each rank owns many small pieces. Collective buffering merges them into big sequential writes.
-- **Parallel file systems on clusters** (Lustre, GPFS, BeeGFS) with many nodes and hundreds or thousands of processes. Aggregators reduce the number of clients hitting the storage servers and avoid lock conflicts on shared stripes.
-- **Many small writes per process,** where independent I/O would produce a flood of tiny requests.
-- **Tuning on a real system:** hints like `cb_nodes` and `cb_buffer_size` can be matched to the file system's stripe count and stripe size.
-
-In short, Ex02 is fine (and simpler) when each process writes one big contiguous chunk on a single machine. Ex03 is the scalable choice for complex access patterns and large clusters.
+Example 3 is better when the data is split into many small pieces that are mixed together or on a big cluster with a lot of processes writing to the same file. So for one computer and big blocks Example 2 is enough and it's simpler, but for big systems Example 3 is better
