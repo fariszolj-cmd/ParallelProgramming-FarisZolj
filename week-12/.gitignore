@@ -1,0 +1,4 @@
+temperature_data.csv
+*.dat
+file_generator
+Example_0*/version*

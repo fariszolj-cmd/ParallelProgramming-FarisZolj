@@ -1,0 +1,41 @@
+
+=== VERSION 4: MPI-IO WITH DATATYPES (HALO CELLS) ===
+Processes: 8
+
+Grid configuration:
+  Local grid per process: 20x20
+  Halo width: 2
+  Memory per process: 24x24 (with halos)
+  Global grid: 20x160
+  Process layout: 1x8
+
+Initialized grid with halos
+  Sample process 0 corner (with halos):
+     -999.0  -999.0  -999.0  -999.0  -999.0 
+     -999.0  -999.0  -999.0  -999.0  -999.0 
+     -999.0  -999.0     0.0     1.0     2.0 
+     -999.0  -999.0   100.0   101.0   102.0 
+     -999.0  -999.0   200.0   201.0   202.0 
+
+TIMING RESULTS:
+  Initialization: 0.0000 seconds
+  Write time:     0.0050 seconds
+  Bandwidth:      4.89 MB/s
+
+MEMORY EFFICIENCY:
+  Memory per process: 0.00 MB (includes halos)
+  Data written: 0.02 MB (halos stripped)
+  Memory overhead: 44.0% (halo cells)
+
+KEY FEATURES:
+  + MPI_Type_create_subarray defines data layout
+  + Memspace: describes data in memory (with halos)
+  + Filespace: describes data in file (without halos)
+  + Automatic extraction of real data
+  + No manual copying needed
+  + Typical pattern in scientific computing
+
+Verifying output file...
+  First row of file (should have NO halo values):
+    0.0 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 
+
