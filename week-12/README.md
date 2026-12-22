@@ -25,13 +25,13 @@ so i got these results here this is just copied from the terminal
 | | |
 |---|---|
 |  | ![](screenshots/01_generate_csv.png) |
-| Example_01,  ![](screenshots/ex01_np4.png) |
+| Example_01,  | ![](screenshots/ex01_np4.png) |
 | Example_02,  | ![](screenshots/ex02_np4.png) |
 | Example_03,  | ![](screenshots/ex03_np4.png) |
 | Example_01,  | ![](screenshots/ex01_np8.png) |
 | Example_02,  | ![](screenshots/ex02_np8.png) |
 | Example_03,  | ![](screenshots/ex03_np8.png) |
-| Example_04,  (optional) | ![](screenshots/ex04_np8.png) |
+| Example_04,  | ![](screenshots/ex04_np8.png) |
 
 1 - Main differences
 
