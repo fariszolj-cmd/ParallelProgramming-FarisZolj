@@ -24,14 +24,14 @@ so i got these results here this is just copied from the terminal
 
 | | |
 |---|---|
-| Dataset generation | ![](screenshots/01_generate_csv.png) |
-| Example_01, 4 processes | ![](screenshots/ex01_np4.png) |
-| Example_02, 4 processes | ![](screenshots/ex02_np4.png) |
-| Example_03, 4 processes | ![](screenshots/ex03_np4.png) |
-| Example_01, 8 processes | ![](screenshots/ex01_np8.png) |
-| Example_02, 8 processes | ![](screenshots/ex02_np8.png) |
-| Example_03, 8 processes | ![](screenshots/ex03_np8.png) |
-| Example_04, 8 processes (optional) | ![](screenshots/ex04_np8.png) |
+|  | ![](screenshots/01_generate_csv.png) |
+| Example_01,  ![](screenshots/ex01_np4.png) |
+| Example_02,  | ![](screenshots/ex02_np4.png) |
+| Example_03,  | ![](screenshots/ex03_np4.png) |
+| Example_01,  | ![](screenshots/ex01_np8.png) |
+| Example_02,  | ![](screenshots/ex02_np8.png) |
+| Example_03,  | ![](screenshots/ex03_np8.png) |
+| Example_04,  (optional) | ![](screenshots/ex04_np8.png) |
 
 1 - Main differences
 
