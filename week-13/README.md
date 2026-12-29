@@ -9,12 +9,8 @@
 
 ### Example_02 (parallel)
 
-```bash
-mpicc -O3 mpi_wordcount.c -o wordcount
-mpirun --oversubscribe -np 8 ./wordcount ~/parallel/D1.7GB
-```
 
-`--oversubscribe` is needed because Open MPI offers one slot per physical core, and this CPU has 4.
+oversubscribe is needed because Open MPI offers one slot per physical core, and this CPU has 4.
 
 ![Parallel run](screenshots/2-parallel.png)
 
